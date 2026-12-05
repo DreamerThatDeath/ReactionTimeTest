@@ -6,32 +6,40 @@
 <meta name="theme-color" content="#f5f5f5">
 <title>Reaction Time Tester</title>
 <style>
-* { box-sizing: border-box; margin: 0; padding: 0; }
-body { font-family: Arial, sans-serif; background: #f5f5f5; color: #171717; min-height: 100vh; display: flex; justify-content: center; align-items: center; padding: 20px; }
-.container { width: 100%; max-width: 600px; text-align: center; }
-h1 { font-size: 32px; margin-bottom: 10px; }\n.topbar { display: flex; justify-content: flex-end; margin-bottom: 12px; }\n#language { margin: 0; padding: 9px 12px; border: 1px solid #ddd; border-radius: 9px; background: white; color: #171717; font-size: 14px; cursor: pointer; }
-.subtitle { color: #777; margin-bottom: 30px; }
-.stats { display: flex; gap: 12px; margin-bottom: 20px; }
-.stat { flex: 1; background: white; padding: 18px 10px; border-radius: 14px; }
-.stat h2 { font-size: 13px; color: #888; margin-bottom: 8px; }
-.stat p { font-size: 28px; font-weight: bold; font-variant-numeric: tabular-nums; }
-.game { width: 100%; height: 330px; border-radius: 20px; background: #e74c3c; color: white; display: flex; justify-content: center; align-items: center; flex-direction: column; cursor: pointer; user-select: none; transition: background .15s; }
-.game h2 { font-size: clamp(30px, 8vw, 48px); font-variant-numeric: tabular-nums; }
-.game p { margin-top: 12px; font-size: 16px; }
-.game.waiting { background: #e74c3c; }
-.game.ready { background: #20bf6b; }
-.game.result { background: #3867d6; }
-button { margin-top: 20px; border: none; background: #171717; color: white; padding: 15px 35px; font-size: 16px; font-weight: bold; border-radius: 12px; cursor: pointer; }
-button:hover { background: #333; }
-button:disabled { opacity: .55; cursor: not-allowed; }
-.footer { color: #999; font-size: 12px; margin-top: 25px; }
-@media (max-width: 420px) { .game { height: 280px; } .stat p { font-size: 24px; } }
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,sans-serif;background:#f5f5f5;color:#171717;min-height:100vh;display:flex;justify-content:center;align-items:center;padding:20px}
+.container{width:100%;max-width:600px;text-align:center}
+.topbar{display:flex;justify-content:flex-end;margin-bottom:12px}
+#language{margin:0;padding:9px 12px;border:1px solid #ddd;border-radius:9px;background:#fff;color:#171717;font-size:14px;cursor:pointer}
+h1{font-size:32px;margin-bottom:10px}
+.subtitle{color:#777;margin-bottom:30px}
+.stats{display:flex;gap:12px;margin-bottom:20px}
+.stat{flex:1;background:#fff;padding:18px 10px;border-radius:14px}
+.stat h2{font-size:13px;color:#888;margin-bottom:8px}
+.stat p{font-size:28px;font-weight:bold;font-variant-numeric:tabular-nums}
+.game{width:100%;height:330px;border-radius:20px;background:#e74c3c;color:#fff;display:flex;justify-content:center;align-items:center;flex-direction:column;cursor:pointer;user-select:none;transition:background .15s}
+.game h2{font-size:clamp(30px,8vw,48px);font-variant-numeric:tabular-nums}
+.game p{margin-top:12px;font-size:16px}
+.game.waiting{background:#e74c3c}
+.game.ready{background:#20bf6b}
+.game.result{background:#3867d6}
+button#start{margin-top:20px;border:none;background:#171717;color:#fff;padding:15px 35px;font-size:16px;font-weight:bold;border-radius:12px;cursor:pointer}
+button#start:hover{background:#333}
+button#start:disabled{opacity:.55;cursor:not-allowed}
+.footer{color:#999;font-size:12px;margin-top:25px}
+@media(max-width:420px){.game{height:280px}.stat p{font-size:24px}}
 </style>
 </head>
 <body>
 <div class="container">
-  <h1>Reaction Time</h1>
-  <p class="subtitle">Test how fast your reflexes are.</p>
+  <div class="topbar">
+    <select id="language" aria-label="Language">
+      <option value="en">English</option>
+      <option value="id">Indonesia</option>
+    </select>
+  </div>
+  <h1 id="title">Reaction Time</h1>
+  <p class="subtitle" id="subtitle">Test how fast your reflexes are.</p>
   <div class="stats">
     <div class="stat"><h2 id="lastLabel">LAST TIME</h2><p id="last">00.00</p></div>
     <div class="stat"><h2 id="bestLabel">TOP SPEED</h2><p id="best">--</p></div>
@@ -41,100 +49,152 @@ button:disabled { opacity: .55; cursor: not-allowed; }
     <p id="message">Press Start to play</p>
   </div>
   <button id="start">START</button>
-  <p class="footer">Click the green screen as fast as you can.</p>
+  <p class="footer" id="footer">Click the green screen as fast as you can.</p>
 </div>
 <script>
-const game = document.getElementById("game");
-const display = document.getElementById("display");
-const message = document.getElementById("message");
-const start = document.getElementById("start");
-const last = document.getElementById("last");
-const best = document.getElementById("best");\nconst language = document.getElementById("language");\nconst title = document.getElementById("title");\nconst subtitle = document.getElementById("subtitle");\nconst lastLabel = document.getElementById("lastLabel");\nconst bestLabel = document.getElementById("bestLabel");\nconst footer = document.getElementById("footer");\n\nconst translations = {\n  en: { title: "Reaction Time", subtitle: "Test how fast your reflexes are.", last: "LAST TIME", best: "TOP SPEED", ready: "READY?", startMessage: "Press Start to play", footer: "Click the green screen as fast as you can.", start: "START", waiting: "WAIT...", waitMessage: "Wait for green!", waitingButton: "WAITING...", clickNow: "CLICK NOW!", resultMessage: "Your reaction time!", tryAgain: "TRY AGAIN", tooSoon: "TOO SOON!", falseStart: "Wait for the green screen." },\n  id: { title: "Tes Kecepatan Reaksi", subtitle: "Uji seberapa cepat refleksmu.", last: "WAKTU TERAKHIR", best: "WAKTU TERBAIK", ready: "SIAP?", startMessage: "Tekan Mulai untuk bermain", footer: "Klik layar hijau secepat mungkin.", start: "MULAI", waiting: "TUNGGU...", waitMessage: "Tunggu sampai hijau!", waitingButton: "MENUNGGU...", clickNow: "KLIK SEKARANG!", resultMessage: "Waktu reaksimu!", tryAgain: "COBA LAGI", tooSoon: "TERLALU CEPAT!", falseStart: "Tunggu sampai layar berubah hijau." }\n};\nlet currentLanguage = localStorage.getItem("reaction-language") || "en";\n\nfunction updateLanguage() {\n  const t = translations[currentLanguage];\n  document.documentElement.lang = currentLanguage;\n  language.value = currentLanguage;\n  title.textContent = t.title;\n  subtitle.textContent = t.subtitle;\n  lastLabel.textContent = t.last;\n  bestLabel.textContent = t.best;\n  footer.textContent = t.footer;\n  if (state === "idle") { display.textContent = t.ready; message.textContent = t.startMessage; start.textContent = t.start; }\n  else if (state === "waiting") { display.textContent = t.waiting; message.textContent = t.waitMessage; start.textContent = t.waitingButton; }\n  else if (state === "ready") { message.textContent = t.clickNow; start.textContent = t.waitingButton; }\n  else if (state === "result") { message.textContent = t.resultMessage; start.textContent = t.tryAgain; }\n}\n\nlanguage.addEventListener("change", () => {\n  currentLanguage = language.value;\n  localStorage.setItem("reaction-language", currentLanguage);\n  updateLanguage();\n});
+"use strict";
+const game=document.getElementById("game");
+const display=document.getElementById("display");
+const message=document.getElementById("message");
+const start=document.getElementById("start");
+const last=document.getElementById("last");
+const best=document.getElementById("best");
+const language=document.getElementById("language");
+const title=document.getElementById("title");
+const subtitle=document.getElementById("subtitle");
+const lastLabel=document.getElementById("lastLabel");
+const bestLabel=document.getElementById("bestLabel");
+const footer=document.getElementById("footer");
 
-let state = "idle";
-let timeout;
-let timerInterval;
-let centiseconds = 0;
-let bestTime = null;
-let startTime = 0;
+const words={
+ en:{
+  title:"Reaction Time",subtitle:"Test how fast your reflexes are.",last:"LAST TIME",best:"TOP SPEED",
+  ready:"READY?",startMessage:"Press Start to play",footer:"Click the green screen as fast as you can.",
+  start:"START",waiting:"WAIT...",waitMessage:"Wait for green!",waitingButton:"WAITING...",
+  clickNow:"CLICK NOW!",resultMessage:"Your reaction time!",tryAgain:"TRY AGAIN",
+  tooSoon:"TOO SOON!",falseStart:"Wait for the green screen."
+ },
+ id:{
+  title:"Tes Kecepatan Reaksi",subtitle:"Uji seberapa cepat refleksmu.",last:"WAKTU TERAKHIR",best:"WAKTU TERBAIK",
+  ready:"SIAP?",startMessage:"Tekan Mulai untuk bermain",footer:"Klik layar hijau secepat mungkin.",
+  start:"MULAI",waiting:"TUNGGU...",waitMessage:"Tunggu sampai hijau!",waitingButton:"MENUNGGU...",
+  clickNow:"KLIK SEKARANG!",resultMessage:"Waktu reaksimu!",tryAgain:"COBA LAGI",
+  tooSoon:"TERLALU CEPAT!",falseStart:"Tunggu sampai layar berubah hijau."
+ }
+};
 
-// Top speed is session-only and resets whenever the page is reopened.
-best.textContent = "--";
+let currentLanguage="en";
+try{
+ const savedLanguage=localStorage.getItem("reaction-language");
+ if(savedLanguage==="id"||savedLanguage==="en") currentLanguage=savedLanguage;
+}catch(error){}
+let state="idle";
+let timeout=null;
+let timerInterval=null;
+let bestTime=null;
+let startTime=0;
 
-function formatTime(value) {
-  const seconds = Math.floor(value / 100);
-  const hundredths = value % 100;
-  return String(seconds).padStart(2, "0") + "." + String(hundredths).padStart(2, "0");
+function t(){return words[currentLanguage]}
+function formatTime(value){
+ const seconds=Math.floor(value/100);
+ const hundredths=value%100;
+ return String(seconds).padStart(2,"0")+"."+String(hundredths).padStart(2,"0");
 }
-
-function stopTimer() {
+function updateLanguage(){
+ const text=t();
+ document.documentElement.lang=currentLanguage;
+ title.textContent=text.title;
+ subtitle.textContent=text.subtitle;
+ lastLabel.textContent=text.last;
+ bestLabel.textContent=text.best;
+ footer.textContent=text.footer;
+ if(state==="idle"){
+  display.textContent=text.ready;
+  message.textContent=text.startMessage;
+  start.textContent=text.start;
+ }else if(state==="waiting"){
+  display.textContent=text.waiting;
+  message.textContent=text.waitMessage;
+  start.textContent=text.waitingButton;
+ }else if(state==="ready"){
+  message.textContent=text.clickNow;
+  start.textContent=text.waitingButton;
+ }else if(state==="result"){
+  message.textContent=text.resultMessage;
+  start.textContent=text.tryAgain;
+ }else if(state==="falseStart"){
+  display.textContent=text.tooSoon;
+  message.textContent=text.falseStart;
+  start.textContent=text.tryAgain;
+ }
+}
+function stopTimer(){
+ if(timerInterval!==null){
   clearInterval(timerInterval);
-  timerInterval = null;
+  timerInterval=null;
+ }
 }
-
-function begin() {
+function begin(){
+ clearTimeout(timeout);
+ stopTimer();
+ state="waiting";
+ game.className="game waiting";
+ display.textContent=t().waiting;
+ message.textContent=t().waitMessage;
+ start.textContent=t().waitingButton;
+ start.disabled=true;
+ timeout=setTimeout(()=>{
+  state="ready";
+  game.className="game ready";
+  display.textContent="00.00";
+  message.textContent=t().clickNow;
+  startTime=performance.now();
+  timerInterval=setInterval(()=>{
+   if(state!=="ready")return;
+   display.textContent=formatTime(Math.floor((performance.now()-startTime)/10));
+  },10);
+ },1500+Math.random()*3500);
+}
+function finish(){
+ stopTimer();
+ const elapsed=Math.max(0,Math.round((performance.now()-startTime)/10));
+ const formatted=formatTime(elapsed);
+ last.textContent=formatted;
+ state="result";
+ game.className="game result";
+ display.textContent=formatted;
+ message.textContent=t().resultMessage;
+ start.textContent=t().tryAgain;
+ start.disabled=false;
+ if(bestTime===null||elapsed<bestTime){
+  bestTime=elapsed;
+  best.textContent=formatted;
+ }
+}
+language.addEventListener("change",()=>{
+ currentLanguage=language.value;
+ try{localStorage.setItem("reaction-language",currentLanguage)}catch(error){}
+ updateLanguage();
+});
+game.addEventListener("click",()=>{
+ if(state==="waiting"){
   clearTimeout(timeout);
-  stopTimer();
-  state = "waiting";
-  game.className = "game waiting";
-  display.textContent = translations[currentLanguage].waiting;
-  message.textContent = "Wait for green!";
-  start.textContent = "WAITING...";
-  start.disabled = true;
-
-  timeout = setTimeout(() => {
-    state = "ready";
-    centiseconds = 0;
-    game.className = "game ready";
-    display.textContent = "00.00";
-    message.textContent = translations[currentLanguage].clickNow;
-    startTime = performance.now();
-
-    timerInterval = setInterval(() => {
-      if (state !== "ready") return;
-      centiseconds = Math.floor((performance.now() - startTime) / 10);
-      display.textContent = formatTime(centiseconds);
-    }, 10);
-  }, 1500 + Math.random() * 3500);
-}
-
-function finish() {
-  stopTimer();
-  const elapsed = Math.max(0, Math.round((performance.now() - startTime) / 10));
-  const formatted = formatTime(elapsed);
-
-  last.textContent = formatted;
-  state = "result";
-  game.className = "game result";
-  display.textContent = formatted;
-  message.textContent = "Your reaction time!";
-  start.textContent = "TRY AGAIN";
-  start.disabled = false;
-
-  if (bestTime === null || elapsed < bestTime) {
-    bestTime = elapsed;
-    best.textContent = formatTime(bestTime);
-  }
-}
-
-game.addEventListener("click", () => {
-  if (state === "waiting") {
-    clearTimeout(timeout);
-    state = "idle";
-    game.className = "game result";
-    display.textContent = "TOO SOON!";
-    message.textContent = "Wait for the green screen.";
-    start.textContent = "TRY AGAIN";
-    start.disabled = false;
-  } else if (state === "ready") {
-    finish();
-  }
+  timeout=null;
+  state="falseStart";
+  game.className="game result";
+  updateLanguage();
+  start.disabled=false;
+ }else if(state==="ready"){
+  finish();
+ }
 });
-
-updateLanguage();\n\nstart.addEventListener("click", () => {
-  if (state === "waiting" || state === "ready") return;
-  begin();
+start.addEventListener("click",()=>{
+ if(state==="waiting"||state==="ready")return;
+ begin();
 });
+best.textContent="--";
+language.value=currentLanguage;
+updateLanguage();
 </script>
 </body>
 </html>
